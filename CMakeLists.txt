@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.20)
+project(cpu_gemm_quant_lab VERSION 0.1.0 LANGUAGES CXX)
+
+add_library(gemm_lab
+    src/sgemm.cpp
+)
+target_include_directories(gemm_lab PUBLIC include)
+target_compile_features(gemm_lab PUBLIC cxx_std_20)
+target_compile_options(gemm_lab PRIVATE
+    -Wall -Wextra -Wpedantic -Wshadow -Wconversion
+)
+
+include(FetchContent)
+FetchContent_Declare(
+    googletest
+    URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+
+add_executable(test_sgemm tests/test_sgemm.cpp)
+target_link_libraries(test_sgemm PRIVATE gemm_lab GTest::gtest_main)
+
+include(GoogleTest)
+gtest_discover_tests(test_sgemm)
