@@ -18,8 +18,29 @@ void sgemm_ikj(
     std::span<float> c
 );
 
+// タイリング
+void sgemm_tiled(
+    std::size_t m, std::size_t n, std::size_t k,
+    std::span<const float> a, std::span<const float> b,
+    std::span<float> c
+);
+
+// タイリング + 4x8レジスタブロッキング + AVX2/FMA + OpenMP SGEMM
+void sgemm_avx2_omp(
+    std::size_t m, std::size_t n, std::size_t k,
+    std::span<const float> a, std::span<const float> b,
+    std::span<float> c
+);
+
 // LLM Decode y = w * x
 void gemv_fp32(
+    std::size_t m, std::size_t k,
+    std::span<const float> w, std::span<const float> x,
+    std::span<float> y
+);
+
+//AVX2/FMA 並列累積による FP32 GEMV (vaddss 8連ボトルネック改善)
+void gemv_fp32_avx2(
     std::size_t m, std::size_t k,
     std::span<const float> w, std::span<const float> x,
     std::span<float> y

@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(cpu_gemm_quant_lab VERSION 0.1.0 LANGUAGES CXX)
 
+#ライブラリ本体
 add_library(gemm_lab
     src/sgemm.cpp
 )
@@ -9,6 +10,10 @@ target_compile_features(gemm_lab PUBLIC cxx_std_20)
 target_compile_options(gemm_lab PRIVATE
     -Wall -Wextra -Wpedantic -Wshadow -Wconversion
 )
+
+# OpenMPの有効化（マルチスレッド並列化用）
+find_package(OpenMP REQUIRED)
+target_link_libraries(gemm_lab PRIVATE OpenMP::OpenMP_CXX)
 
 include(FetchContent)
 FetchContent_Declare(

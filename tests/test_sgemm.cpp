@@ -69,6 +69,33 @@ TEST(SgemmTest, IkjMatchesNaiveRandomNonSquare) {
   }
 }
 
+TEST(SgemmTest, TiledAndAvx2OmpMatchNaiveNonPowerOfTwo) {
+    const std::size_t m = 131;
+    const std::size_t k = 127;
+    const std::size_t n = 137;
+
+    std::mt19937 rng(123);
+    std::uniform_real_distribution<float> dist(-1.0f, 1.0f);
+
+    std::vector<float> a(m * k);
+    std::vector<float> b(k * n);
+    for (float& v : a) v = dist(rng);
+    for (float& v : b) v = dist(rng);
+
+    std::vector<float> c_naive(m * n, 0.0f);
+    std::vector<float> c_tiled(m * n, 0.0f);
+    std::vector<float> c_avx2(m * n, 0.0f);
+
+    sgemm_naive(m, n, k, a, b, c_naive);
+    sgemm_tiled(m, n, k, a, b, c_tiled);
+    sgemm_avx2_omp(m, n, k, a, b, c_avx2);
+
+    for (std::size_t i = 0; i < m * n; ++i) {
+        EXPECT_NEAR(c_tiled[i], c_naive[i], 1e-3f);
+        EXPECT_NEAR(c_avx2[i], c_naive[i], 1e-3f);
+    }
+}
+
 TEST(GemvTest, SmallKnownVector) {
   // W (2x3) * x (3) = y (2)
   const std::vector<float> w = {1.0f, 2.0f, 3.0f,
@@ -80,6 +107,29 @@ TEST(GemvTest, SmallKnownVector) {
 
   EXPECT_NEAR(y[0], 140.0f, 1e-5f);
   EXPECT_NEAR(y[1], 320.0f, 1e-5f);
+}
+
+TEST(GemvTest, Avx2MatchesNaiveNonMultipleOf16) {
+    const std::size_t m = 73;
+    const std::size_t k = 157;
+
+    std::mt19937 rng(456);
+    std::uniform_real_distribution<float> dist(-1.0f, 1.0f);
+
+    std::vector<float> w(m * k);
+    std::vector<float> x(k);
+    for (float& v : w) v = dist(rng);
+    for (float& v : x) v = dist(rng);
+
+    std::vector<float> y_naive(m, 0.0f);
+    std::vector<float> y_avx2(m, 0.0f);
+
+    gemv_fp32(m, k, w, x, y_naive);
+    gemv_fp32_avx2(m, k, w, x, y_avx2);
+
+    for (std::size_t i = 0; i < m; ++i) {
+        EXPECT_NEAR(y_avx2[i], y_naive[i], 1e-3f);
+    }
 }
 
 } // namespace

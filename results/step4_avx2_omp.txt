@@ -1,0 +1,22 @@
+-------------------------------------------------------------------------------
+Benchmark                     Time             CPU   Iterations UserCounters...
+-------------------------------------------------------------------------------
+BM_SgemmNaive/256          23.2 ms         24.2 ms           24 GFLOP/s=1.38567/s
+BM_SgemmNaive/512           262 ms          274 ms            2 GFLOP/s=0.980728/s
+BM_SgemmNaive/1000         1517 ms         1587 ms            1 GFLOP/s=1.26052/s
+BM_SgemmNaive/1024         2637 ms         2758 ms            1 GFLOP/s=0.778683/s
+BM_SgemmIkj/256            1.95 ms         2.04 ms          330 GFLOP/s=16.4717/s
+BM_SgemmIkj/512            17.6 ms         18.5 ms           39 GFLOP/s=14.5404/s
+BM_SgemmIkj/1000            140 ms          147 ms            5 GFLOP/s=13.6244/s
+BM_SgemmIkj/1024            181 ms          190 ms            4 GFLOP/s=11.3219/s
+BM_SgemmTiled/256          2.48 ms         2.59 ms          292 GFLOP/s=12.9396/s
+BM_SgemmTiled/512          20.6 ms         21.6 ms           32 GFLOP/s=12.4408/s
+BM_SgemmTiled/1000          143 ms          150 ms            5 GFLOP/s=13.3277/s
+BM_SgemmTiled/1024          234 ms          244 ms            3 GFLOP/s=8.78431/s
+BM_SgemmAvx2Omp/256       0.883 ms        0.894 ms          913 GFLOP/s=37.5406/s
+BM_SgemmAvx2Omp/512        4.22 ms         4.05 ms          140 GFLOP/s=66.3435/s
+BM_SgemmAvx2Omp/1000       21.4 ms         21.5 ms           31 GFLOP/s=92.8226/s
+BM_SgemmAvx2Omp/1024       30.3 ms         29.4 ms           23 GFLOP/s=73.1412/s
+BM_GemvFp32/4096           23.1 ms         24.2 ms           23 GB/s=2.77517/s GFLOP/s=1.38691/s
+BM_GemvFp32Avx2/4096       6.12 ms         6.40 ms           91 GB/s=10.4988/s GFLOP/s=5.24686/s
+BM_StreamTriad             14.8 ms         15.4 ms           47 GB/s=13.0375/s

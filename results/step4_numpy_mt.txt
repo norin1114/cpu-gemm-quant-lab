@@ -1,0 +1,85 @@
+=== Numpy BLAS backend ===
+{
+  "Compilers": {
+    "c": {
+      "name": "gcc",
+      "linker": "ld.bfd",
+      "version": "14.2.1",
+      "commands": "cc"
+    },
+    "cython": {
+      "name": "cython",
+      "linker": "cython",
+      "version": "3.3.1",
+      "commands": "cython"
+    },
+    "c++": {
+      "name": "gcc",
+      "linker": "ld.bfd",
+      "version": "14.2.1",
+      "commands": "c++"
+    }
+  },
+  "Machine Information": {
+    "host": {
+      "cpu": "x86_64",
+      "family": "x86_64",
+      "endian": "little",
+      "system": "linux"
+    },
+    "build": {
+      "cpu": "x86_64",
+      "family": "x86_64",
+      "endian": "little",
+      "system": "linux"
+    }
+  },
+  "Build Dependencies": {
+    "blas": {
+      "name": "scipy-openblas",
+      "found": true,
+      "version": "0.3.34.237.2",
+      "detection method": "pkgconfig",
+      "include directory": "/opt/_internal/cpython-3.13.18/lib/python3.13/site-packages/scipy_openblas64/include",
+      "lib directory": "/opt/_internal/cpython-3.13.18/lib/python3.13/site-packages/scipy_openblas64/lib",
+      "openblas configuration": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+      "pc file directory": "/project/.openblas"
+    },
+    "lapack": {
+      "name": "scipy-openblas",
+      "found": true,
+      "version": "0.3.34.237.2",
+      "detection method": "pkgconfig",
+      "include directory": "/opt/_internal/cpython-3.13.18/lib/python3.13/site-packages/scipy_openblas64/include",
+      "lib directory": "/opt/_internal/cpython-3.13.18/lib/python3.13/site-packages/scipy_openblas64/lib",
+      "openblas configuration": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+      "pc file directory": "/project/.openblas"
+    }
+  },
+  "Python Information": {
+    "path": "/tmp/build-env-bjey6b7g/bin/python",
+    "version": "3.13"
+  },
+  "SIMD Extensions": {
+    "baseline": [
+      "X86_V2"
+    ],
+    "found": [
+      "X86_V3"
+    ],
+    "not found": [
+      "X86_V4",
+      "AVX512_ICL",
+      "AVX512_SPR"
+    ]
+  }
+}
+
+=== NumPy SGEMM (float32) ===
+NumPy_SGEMM/256      3.904 ms   GFLOP/s=   8.60
+NumPy_SGEMM/512      1.153 ms   GFLOP/s= 232.90
+NumPy_SGEMM/1000    15.456 ms   GFLOP/s= 129.40
+NumPy_SGEMM/1024    18.411 ms   GFLOP/s= 116.64
+
+=== NumPy GEMV (float32) ===
+NumPy_GEMV/4096      8.325 ms   GB/s=  8.07   GFLOP/s=  4.03
