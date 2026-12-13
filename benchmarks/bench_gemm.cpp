@@ -1,0 +1,101 @@
+#include "gemm_lab/sgemm.hpp"
+
+#include <benchmark/benchmark.h>
+
+#include <cstddef>
+#include <random>
+#include <vector>
+
+namespace {
+
+std::vector<float> make_random_vector(std::size_t size, unsigned int seed) {
+    std::mt19937 rng(seed);
+    std::uniform_real_distribution<float> dist(-1.0f, 1.0f);
+    std::vector<float> data(size);
+    for (float& v : data) {
+        v= dist(rng);
+    }
+    return data;
+}
+
+void BM_SgemmNaive(benchmark::State& state) {
+    const auto n = static_cast<std::size_t>(state.range(0));
+    const auto a = make_random_vector(n * n, 1);
+    const auto b= make_random_vector(n * n, 2);
+    std::vector<float> c(n * n, 0.0f);
+
+    for (auto _ : state) {
+        gemm_lab::sgemm_naive(n, n, n, a, b, c);
+        benchmark::DoNotOptimize(c.data());
+        benchmark::ClobberMemory();
+    }
+
+    const double flops = 2.0 * static_cast<double>(n) * static_cast<double>(n) * static_cast<double>(n);
+    state.counters["GFLOP/s"] = benchmark::Counter(
+        flops * 1e-9, benchmark::Counter::kIsIterationInvariantRate);
+}
+
+void BM_SgemmIkj(benchmark::State& state) {
+    const auto n = static_cast<std::size_t>(state.range(0));
+    const auto a = make_random_vector(n * n, 1);
+    const auto b = make_random_vector(n * n, 2);
+    std::vector<float> c(n * n, 0.0f);
+
+    for (auto _ : state) {
+        gemm_lab::sgemm_ikj(n, n, n, a, b, c);
+        benchmark::DoNotOptimize(c.data());
+        benchmark::ClobberMemory();
+    }
+
+    const double flops = 2.0 * static_cast<double>(n) * static_cast<double>(n) * static_cast<double>(n);
+    state.counters["GFLOP/s"] = benchmark::Counter(
+        flops * 1e-9, benchmark::Counter::kIsIterationInvariantRate);
+}
+
+void BM_GemvFp32(benchmark::State& state) {
+    const auto n = static_cast<std::size_t>(state.range(0));
+    const auto w = make_random_vector(n * n, 3);
+    const auto x = make_random_vector(n, 4);
+    std::vector<float> y(n, 0.0f);
+
+    for (auto _ : state) {
+        gemm_lab::gemv_fp32(n, n, w, x, y);
+        benchmark::DoNotOptimize(y.data());
+        benchmark::ClobberMemory();
+    }
+
+    const double flops = 2.0 * static_cast<double>(n) * static_cast<double>(n);
+    const double bytes = 
+        static_cast<double>(n * n + 2 * n) * static_cast<double>(sizeof(float));
+    state.counters["GFLOP/s"] = benchmark::Counter(
+        flops * 1e-9, benchmark::Counter::kIsIterationInvariantRate);
+    state.counters["GB/s"] = benchmark::Counter(
+        bytes * 1e-9, benchmark::Counter::kIsIterationInvariantRate);
+}
+
+void BM_StreamTriad(benchmark::State& state) {
+    const std::size_t n = 16 * 1024 * 1024;
+    const auto x = make_random_vector(n, 5);
+    const auto y = make_random_vector(n, 6);
+    std::vector<float> z(n, 0.0f);
+
+    for (auto _ : state) {
+        gemm_lab::stream_triad(x, y, z, 2.5f);
+        benchmark::DoNotOptimize(z.data());
+        benchmark::ClobberMemory();
+    }
+
+    // STREAM標準定義: 2回読込(x, y) + 1回書込 (z) = 3配列分の転送量
+    const double bytes = 3.0 * static_cast<double>(n) * sizeof(float);
+    state.counters["GB/s"] = benchmark::Counter(
+        bytes * 1e-9, benchmark::Counter::kIsIterationInvariantRate);
+}
+
+BENCHMARK(BM_SgemmNaive)->Arg(256)->Arg(512)->Arg(1000)->Arg(1024)->Unit(benchmark::kMillisecond);
+BENCHMARK(BM_SgemmIkj)->Arg(256)->Arg(512)->Arg(1000)->Arg(1024)->Unit(benchmark::kMillisecond);
+BENCHMARK(BM_GemvFp32)->Arg(4096)->Unit(benchmark::kMillisecond);
+BENCHMARK(BM_StreamTriad)->Unit(benchmark::kMillisecond);
+
+} // namespace
+
+BENCHMARK_MAIN();

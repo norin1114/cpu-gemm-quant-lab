@@ -18,10 +18,27 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
+#単体テスト
 enable_testing()
-
 add_executable(test_sgemm tests/test_sgemm.cpp)
 target_link_libraries(test_sgemm PRIVATE gemm_lab GTest::gtest_main)
+target_compile_options(test_sgemm PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
 
 include(GoogleTest)
 gtest_discover_tests(test_sgemm)
+
+# ベンチマーク（BUILD_BENCHMARKS=ON のときのみビルド）
+if(BUILD_BENCHMARKS)
+    set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+    set(BENCHMARK_ENABLE_GTEST_TESTS OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(
+        googlebenchmark
+        URL https://github.com/google/benchmark/archive/refs/tags/v1.9.1.zip
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    )
+    FetchContent_MakeAvailable(googlebenchmark)
+
+    add_executable(bench_gemm benchmarks/bench_gemm.cpp)
+    target_link_libraries(bench_gemm PRIVATE gemm_lab benchmark::benchmark)
+    target_compile_options(bench_gemm PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
+endif()

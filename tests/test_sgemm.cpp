@@ -1,6 +1,8 @@
 #include "gemm_lab/sgemm.hpp"
 
 #include <gtest/gtest.h>
+
+#include <random>
 #include <vector>
 
 namespace gemm_lab {
@@ -42,5 +44,43 @@ TEST(SgemmTest, IdentityMatrixNonPowerOfTwo) {
         EXPECT_NEAR(C[i], A[i], 1e-5);
     }
 }
+
+TEST(SgemmTest, IkjMatchesNaiveRandomNonSquare) {
+  const std::size_t m = 67;
+  const std::size_t k = 53;
+  const std::size_t n = 71;
+
+  std::mt19937 rng(42);
+  std::uniform_real_distribution<float> dist(-1.0f, 1.0f);
+
+  std::vector<float> a(m * k);
+  std::vector<float> b(k * n);
+  for (float& v : a) v = dist(rng);
+  for (float& v : b) v = dist(rng);
+
+  std::vector<float> c_naive(m * n, 0.0f);
+  std::vector<float> c_ikj(m * n, 0.0f);
+
+  sgemm_naive(m, n, k, a, b, c_naive);
+  sgemm_ikj(m, n, k, a, b, c_ikj);
+
+  for (std::size_t i = 0; i < m * n; ++i) {
+    EXPECT_NEAR(c_ikj[i], c_naive[i], 1e-3f);
+  }
+}
+
+TEST(GemvTest, SmallKnownVector) {
+  // W (2x3) * x (3) = y (2)
+  const std::vector<float> w = {1.0f, 2.0f, 3.0f,
+                                4.0f, 5.0f, 6.0f};
+  const std::vector<float> x = {10.0f, 20.0f, 30.0f};
+  std::vector<float> y(2, 0.0f);
+
+  gemv_fp32(2, 3, w, x, y);
+
+  EXPECT_NEAR(y[0], 140.0f, 1e-5f);
+  EXPECT_NEAR(y[1], 320.0f, 1e-5f);
+}
+
 } // namespace
 } // namespace gemm_lab

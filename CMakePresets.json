@@ -7,6 +7,7 @@
             "binaryDir": "${sourceDir}/build/release",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
+                "BUILD_BENCHMARKS": "ON",
                 "CMAKE_CXX_FLAGS": "-O3 -march=native -DNDEBUG"
             }
         },
@@ -25,7 +26,9 @@
             "binaryDir": "${sourceDir}/build/asan",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+                "BUILD_BENCHMARKS": "OFF",
+                "CMAKE_CXX_FLAGS": "-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer",
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
             }
         }
     ],

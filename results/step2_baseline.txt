@@ -1,0 +1,13 @@
+-----------------------------------------------------------------------------
+Benchmark                   Time             CPU   Iterations UserCounters...
+-----------------------------------------------------------------------------
+BM_SgemmNaive/256        22.2 ms         22.6 ms           33 GFLOP/s=1.48261/s
+BM_SgemmNaive/512         294 ms          300 ms            2 GFLOP/s=0.894538/s
+BM_SgemmNaive/1000       1473 ms         1503 ms            1 GFLOP/s=1.33047/s
+BM_SgemmNaive/1024       2213 ms         2258 ms            1 GFLOP/s=0.95117/s
+BM_SgemmIkj/256          2.58 ms         2.63 ms          287 GFLOP/s=12.7506/s
+BM_SgemmIkj/512          23.0 ms         23.4 ms           31 GFLOP/s=11.4487/s
+BM_SgemmIkj/1000          177 ms          181 ms            4 GFLOP/s=11.0643/s
+BM_SgemmIkj/1024          246 ms          251 ms            3 GFLOP/s=8.5519/s
+BM_GemvFp32/4096         23.3 ms         23.8 ms           29 GB/s=2.81757/s GFLOP/s=1.4081/s
+BM_StreamTriad           14.9 ms         15.2 ms           41 GB/s=13.2126/s

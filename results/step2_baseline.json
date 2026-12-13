@@ -1,0 +1,193 @@
+{
+  "context": {
+    "date": "2026-12-13T13:36:37+09:00",
+    "host_name": "LAPTOP-GOIVR9U9",
+    "executable": "./build/release/bench_gemm",
+    "num_cpus": 8,
+    "mhz_per_cpu": 1992,
+    "cpu_scaling_enabled": false,
+    "caches": [
+      {
+        "type": "Data",
+        "level": 1,
+        "size": 32768,
+        "num_sharing": 2
+      },
+      {
+        "type": "Instruction",
+        "level": 1,
+        "size": 32768,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 2,
+        "size": 262144,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 3,
+        "size": 8388608,
+        "num_sharing": 8
+      }
+    ],
+    "load_avg": [0.240723,0.662109,0.457031],
+    "library_version": "v1.9.1",
+    "library_build_type": "release",
+    "json_schema_version": 1
+  },
+  "benchmarks": [
+    {
+      "name": "BM_SgemmNaive/256",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "BM_SgemmNaive/256",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 33,
+      "real_time": 2.2180723090913848e+01,
+      "cpu_time": 2.2632039393939390e+01,
+      "time_unit": "ms",
+      "GFLOP/s": 1.4826075289081329e+00
+    },
+    {
+      "name": "BM_SgemmNaive/512",
+      "family_index": 0,
+      "per_family_instance_index": 1,
+      "run_name": "BM_SgemmNaive/512",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 2,
+      "real_time": 2.9411419799998839e+02,
+      "cpu_time": 3.0008285000000001e+02,
+      "time_unit": "ms",
+      "GFLOP/s": 8.9453781180763914e-01
+    },
+    {
+      "name": "BM_SgemmNaive/1000",
+      "family_index": 0,
+      "per_family_instance_index": 2,
+      "run_name": "BM_SgemmNaive/1000",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 1,
+      "real_time": 1.4733141530000466e+03,
+      "cpu_time": 1.5032230999999997e+03,
+      "time_unit": "ms",
+      "GFLOP/s": 1.3304744984294083e+00
+    },
+    {
+      "name": "BM_SgemmNaive/1024",
+      "family_index": 0,
+      "per_family_instance_index": 3,
+      "run_name": "BM_SgemmNaive/1024",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 1,
+      "real_time": 2.2130284350000693e+03,
+      "cpu_time": 2.2577280000000001e+03,
+      "time_unit": "ms",
+      "GFLOP/s": 9.5117022422541597e-01
+    },
+    {
+      "name": "BM_SgemmIkj/256",
+      "family_index": 1,
+      "per_family_instance_index": 0,
+      "run_name": "BM_SgemmIkj/256",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 287,
+      "real_time": 2.5796908466904682e+00,
+      "cpu_time": 2.6315905923344958e+00,
+      "time_unit": "ms",
+      "GFLOP/s": 1.2750627737361578e+01
+    },
+    {
+      "name": "BM_SgemmIkj/512",
+      "family_index": 1,
+      "per_family_instance_index": 1,
+      "run_name": "BM_SgemmIkj/512",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 31,
+      "real_time": 2.2969350000010074e+01,
+      "cpu_time": 2.3446906451612922e+01,
+      "time_unit": "ms",
+      "GFLOP/s": 1.1448651298795719e+01
+    },
+    {
+      "name": "BM_SgemmIkj/1000",
+      "family_index": 1,
+      "per_family_instance_index": 2,
+      "run_name": "BM_SgemmIkj/1000",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 4,
+      "real_time": 1.7682828274996609e+02,
+      "cpu_time": 1.8076165000000023e+02,
+      "time_unit": "ms",
+      "GFLOP/s": 1.1064293781341327e+01
+    },
+    {
+      "name": "BM_SgemmIkj/1024",
+      "family_index": 1,
+      "per_family_instance_index": 3,
+      "run_name": "BM_SgemmIkj/1024",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 3,
+      "real_time": 2.4563919933340608e+02,
+      "cpu_time": 2.5111193333333344e+02,
+      "time_unit": "ms",
+      "GFLOP/s": 8.5518980300683936e+00
+    },
+    {
+      "name": "BM_GemvFp32/4096",
+      "family_index": 2,
+      "per_family_instance_index": 0,
+      "run_name": "BM_GemvFp32/4096",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 29,
+      "real_time": 2.3278244137929569e+01,
+      "cpu_time": 2.3829651724137960e+01,
+      "time_unit": "ms",
+      "GB/s": 2.8175666508793205e+00,
+      "GFLOP/s": 1.4080957786727299e+00
+    },
+    {
+      "name": "BM_StreamTriad",
+      "family_index": 3,
+      "per_family_instance_index": 0,
+      "run_name": "BM_StreamTriad",
+      "run_type": "iteration",
+      "repetitions": 1,
+      "repetition_index": 0,
+      "threads": 1,
+      "iterations": 41,
+      "real_time": 1.4881750609752421e+01,
+      "cpu_time": 1.5237478048780495e+01,
+      "time_unit": "ms",
+      "GB/s": 1.3212592750288676e+01
+    }
+  ]
+}
