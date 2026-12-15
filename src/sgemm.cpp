@@ -122,7 +122,7 @@ void sgemm_avx2_omp(std::size_t m, std::size_t n, std::size_t k,
     constexpr std::size_t kBlockN = 64;
     constexpr std::size_t kBlockK = 64;
 
-    //行ブロック(ii)ごとにスレッド分割 -> 出力行列Cｈの書込競合が0
+    //行ブロック(ii)ごとにスレッド分割 -> 出力行列cの書込競合が0
 #pragma omp parallel for schedule(static)
     for (std::size_t ii = 0; ii < m; ii += kBlockM) {
         const std::size_t i_end = std::min(ii + kBlockM, m);
@@ -264,6 +264,54 @@ void stream_triad(std::span<const float> x,
     const std::size_t n = x.size();
     assert(n == y.size() && n == z.size());
 
+    for (std::size_t i = 0; i < n; ++i) {
+        z[i] = x[i] + alpha * y[i];
+    }
+}
+
+void gemv_fp32_avx2_omp(std::size_t m, std::size_t k,
+                       std::span<const float> w,
+                       std::span<const float> x,
+                       std::span<float> y) {
+    assert(w.size() >= m * k);
+    assert(x.size() >= k);
+    assert(y.size() >= m);
+
+#if defined(__AVX2__) && defined(__FMA__)
+#pragma omp parallel for schedule(static)
+    for (std::size_t i = 0; i < m; ++i) {
+        const float* w_ptr = &w[i * k];
+        const float* x_ptr = x.data();
+
+        __m256 acc0 = _mm256_setzero_ps();
+        __m256 acc1 = _mm256_setzero_ps();
+
+        std::size_t j = 0;
+        for (; j + 16 <= k; j += 16) {
+            acc0 = _mm256_fmadd_ps(_mm256_loadu_ps(w_ptr + j), _mm256_loadu_ps(x_ptr + j), acc0);
+            acc1 = _mm256_fmadd_ps(_mm256_loadu_ps(w_ptr + j + 8), _mm256_loadu_ps(x_ptr + j + 8), acc1);
+        }
+        for (; j + 8 <= k; j += 8) {
+            acc0 = _mm256_fmadd_ps(_mm256_loadu_ps(w_ptr + j), _mm256_loadu_ps(x_ptr + j), acc0);
+        }
+        float sum = hsum256_ps(_mm256_add_ps(acc0, acc1));
+        for (; j < k; ++j) {
+            sum += w_ptr[j] * x_ptr[j];
+        }
+        y[i] = sum;
+    }
+#else
+    gemv_fp32(m, k, w, x, y);
+#endif
+}
+
+void stream_triad_omp(std::span<const float> x,
+                      std::span<const float> y,
+                      std::span<float> z,
+                      float alpha) {
+    const std::size_t n = x.size();
+    assert(n == y.size() && n == z.size());
+#pragma omp parallel for schedule(static)
     for (std::size_t i = 0; i < n; ++i) {
         z[i] = x[i] + alpha * y[i];
     }

@@ -54,4 +54,15 @@ void stream_triad(
     float alpha
 );
 
+// マルチスレッド比較用
+void gemv_fp32_avx2_omp(std::size_t m, std::size_t k,
+                       std::span<const float> w,
+                       std::span<const float> x,
+                       std::span<float> y);
+
+void stream_triad_omp(std::span<const float> x,
+                     std::span<const float> y,
+                     std::span<float> z,
+                     float alpha);
+
 } // namespace gemm_lab

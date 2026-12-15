@@ -4,6 +4,7 @@ project(cpu_gemm_quant_lab VERSION 0.1.0 LANGUAGES CXX)
 #ライブラリ本体
 add_library(gemm_lab
     src/sgemm.cpp
+    src/quant_gemv.cpp
 )
 target_include_directories(gemm_lab PUBLIC include)
 target_compile_features(gemm_lab PUBLIC cxx_std_20)
@@ -31,6 +32,11 @@ target_compile_options(test_sgemm PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wco
 
 include(GoogleTest)
 gtest_discover_tests(test_sgemm)
+
+add_executable(test_quant_gemv tests/test_quant_gemv.cpp)
+target_link_libraries(test_quant_gemv PRIVATE gemm_lab GTest::gtest_main)
+target_compile_options(test_quant_gemv PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
+gtest_discover_tests(test_quant_gemv)
 
 # ベンチマーク（BUILD_BENCHMARKS=ON のときのみビルド）
 if(BUILD_BENCHMARKS)
