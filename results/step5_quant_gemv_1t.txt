@@ -1,0 +1,31 @@
+------------------------------------------------------------------------------------------------
+Benchmark                                      Time             CPU   Iterations UserCounters...
+------------------------------------------------------------------------------------------------
+BM_GemvFp32/4096/real_time_mean             25.4 ms         25.6 ms            5 GB/s=2.68256/s GFLOP/s=1.34063/s
+BM_GemvFp32/4096/real_time_median           25.5 ms         25.6 ms            5 GB/s=2.63451/s GFLOP/s=1.31661/s
+BM_GemvFp32/4096/real_time_stddev           3.55 ms         3.57 ms            5 GB/s=0.364041/s GFLOP/s=0.181931/s
+BM_GemvFp32/4096/real_time_cv              13.99 %         13.98 %             5 GB/s=13.57% GFLOP/s=13.57%
+BM_GemvFp32Avx2/4096/real_time_mean         5.89 ms         5.93 ms            5 GB/s=11.4313/s GFLOP/s=5.71284/s
+BM_GemvFp32Avx2/4096/real_time_median       5.91 ms         5.94 ms            5 GB/s=11.3571/s GFLOP/s=5.67578/s
+BM_GemvFp32Avx2/4096/real_time_stddev      0.360 ms        0.362 ms            5 GB/s=0.697147/s GFLOP/s=0.348403/s
+BM_GemvFp32Avx2/4096/real_time_cv           6.12 %          6.11 %             5 GB/s=6.10% GFLOP/s=6.10%
+BM_StreamTriad/real_time_mean               14.0 ms         13.7 ms            5 GB/s=14.4069/s
+BM_StreamTriad/real_time_median             14.0 ms         13.7 ms            5 GB/s=14.3922/s
+BM_StreamTriad/real_time_stddev            0.341 ms        0.346 ms            5 GB/s=0.352183/s
+BM_StreamTriad/real_time_cv                 2.44 %          2.52 %             5 GB/s=2.44%
+BM_GemvQ8Scalar/4096/real_time_mean         16.9 ms         16.8 ms            5 GB/s=1.12314/s GFLOP/s=1.99322/s
+BM_GemvQ8Scalar/4096/real_time_median       16.6 ms         16.4 ms            5 GB/s=1.13735/s GFLOP/s=2.01844/s
+BM_GemvQ8Scalar/4096/real_time_stddev       1.51 ms         1.50 ms            5 GB/s=0.0956161/s GFLOP/s=0.16969/s
+BM_GemvQ8Scalar/4096/real_time_cv           8.90 %          8.95 %             5 GB/s=8.51% GFLOP/s=8.51%
+BM_GemvQ8Avx2/4096/real_time_mean           2.04 ms         2.04 ms            5 GB/s=9.54265/s GFLOP/s=16.9353/s
+BM_GemvQ8Avx2/4096/real_time_median         1.86 ms         1.85 ms            5 GB/s=10.191/s GFLOP/s=18.0859/s
+BM_GemvQ8Avx2/4096/real_time_stddev        0.430 ms        0.430 ms            5 GB/s=1.60913/s GFLOP/s=2.85571/s
+BM_GemvQ8Avx2/4096/real_time_cv            21.08 %         21.12 %             5 GB/s=16.86% GFLOP/s=16.86%
+BM_GemvQ4Scalar/4096/real_time_mean         19.5 ms         19.5 ms            5 GB/s=0.561102/s GFLOP/s=1.78993/s
+BM_GemvQ4Scalar/4096/real_time_median       17.3 ms         17.3 ms            5 GB/s=0.607477/s GFLOP/s=1.93787/s
+BM_GemvQ4Scalar/4096/real_time_stddev       4.97 ms         5.00 ms            5 GB/s=0.106825/s GFLOP/s=0.340776/s
+BM_GemvQ4Scalar/4096/real_time_cv          25.48 %         25.59 %             5 GB/s=19.04% GFLOP/s=19.04%
+BM_GemvQ4Avx2/4096/real_time_mean           1.80 ms         1.81 ms            5 GB/s=5.85136/s GFLOP/s=18.666/s
+BM_GemvQ4Avx2/4096/real_time_median         1.81 ms         1.82 ms            5 GB/s=5.81648/s GFLOP/s=18.5548/s
+BM_GemvQ4Avx2/4096/real_time_stddev        0.039 ms        0.039 ms            5 GB/s=0.127873/s GFLOP/s=0.407917/s
+BM_GemvQ4Avx2/4096/real_time_cv             2.15 %          2.14 %             5 GB/s=2.19% GFLOP/s=2.19%
