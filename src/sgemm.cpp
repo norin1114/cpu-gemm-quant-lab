@@ -1,7 +1,9 @@
 #include "gemm_lab/sgemm.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
+#include <vector>
 
 #if defined(__AVX2__) && defined(__FMA__)
 #include <immintrin.h>
@@ -24,6 +26,159 @@ inline float hsum256_ps(__m256 v) {
     return _mm_cvtss_f32(sum128);
 } 
 #endif
+
+constexpr std::size_t kMr = 6;
+constexpr std::size_t kNr = 16;
+constexpr std::size_t kPackBlockM = 48; // 48 * 256 * 4B = 48KiB -> L2
+constexpr std::size_t kPackBlockN = 128; // B1パネル16 * 256 * 4B = 16KiB -> L1
+constexpr std::size_t kPackBlockK = 256; // 256 * 256 * 4B = 256KiB -> L3
+
+// Aの(mc * kc)をkMr = 6 行ごとの連続パネルへパッキング
+void pack_a_block(std::size_t mc, std::size_t kc,
+                  const float* a_src, std::size_t lda,
+                  float* a_dst) {
+    for (std::size_t ir = 0; ir < mc; ir += kMr) {
+        const std::size_t mr = std::min(kMr, mc - ir);
+        float* dst = a_dst + ir * kc;
+        if (mr == kMr) {
+            for (std::size_t p = 0; p < kc; ++p) {
+                dst[p * kMr + 0] = a_src[(ir + 0) * lda + p];
+                dst[p * kMr + 1] = a_src[(ir + 1) * lda + p];
+                dst[p * kMr + 2] = a_src[(ir + 2) * lda + p];
+                dst[p * kMr + 3] = a_src[(ir + 3) * lda + p];
+                dst[p * kMr + 4] = a_src[(ir + 4) * lda + p];
+                dst[p * kMr + 5] = a_src[(ir + 5) * lda + p];
+            }
+        } else {
+            for (std::size_t p = 0; p < kc; ++p) {
+                for (std::size_t ii = 0; ii < mr; ++ii) {
+                    dst[p * kMr + ii] = a_src[(ir + ii) * lda + p];
+                }
+                for (std::size_t ii = mr; ii < kMr; ++ii) {
+                    dst[p * kMr + ii] = 0.0f;
+                }
+            }
+        }
+    }
+}
+
+// Bの(kc x nr) をkNr = 16 列ごとの連続パネルへパッキング
+void pack_b_panel(std::size_t kc, std::size_t nr,
+                  const float* b_src, std::size_t ldb,
+                  float* b_dst) {
+    if (nr == kNr) {
+        for (std::size_t p = 0; p < kc; ++p) {
+            const float* src_row = b_src + p * ldb;
+            float* dst_row = b_dst + p * kNr;
+            std::copy_n(src_row, nr, dst_row);
+        }
+    } else {
+        for (std::size_t p = 0; p < kc; ++p) {
+            const float* src_row = b_src + p * ldb;
+            float* dst_row = b_dst + p * kNr;
+            std::copy_n(src_row, nr, dst_row);
+            std::fill(dst_row + static_cast<std::ptrdiff_t>(nr),
+                      dst_row + static_cast<std::ptrdiff_t>(kNr), 0.0f);
+        }
+    }
+}
+
+#if defined(__AVX2__) && defined(__FMA__)
+inline void add_store_row16(float* c_row, __m256 v0, __m256 v1) {
+    _mm256_storeu_ps(c_row + 0, _mm256_add_ps(_mm256_loadu_ps(c_row + 0), v0));
+    _mm256_storeu_ps(c_row + 8, _mm256_add_ps(_mm256_loadu_ps(c_row + 8), v1));
+}
+#endif
+
+// 6x16 マイクロカーネル：C[0..mr, 0..nr] += packed_a(mr x kc) * packed_b(kc x nr)
+void microkernel_6x16(std::size_t mr, std::size_t nr, std::size_t kc,
+                      const float* ap, const float* bp, 
+                      float* c_ptr, std::size_t ldc) {
+#if defined(__AVX2__) && defined(__FMA__)
+    __m256 c00 = _mm256_setzero_ps();
+    __m256 c01 = _mm256_setzero_ps();
+    __m256 c10 = _mm256_setzero_ps();
+    __m256 c11 = _mm256_setzero_ps();
+    __m256 c20 = _mm256_setzero_ps();
+    __m256 c21 = _mm256_setzero_ps();
+    __m256 c30 = _mm256_setzero_ps();
+    __m256 c31 = _mm256_setzero_ps();
+    __m256 c40 = _mm256_setzero_ps();
+    __m256 c41 = _mm256_setzero_ps();
+    __m256 c50 = _mm256_setzero_ps();
+    __m256 c51 = _mm256_setzero_ps();
+
+    for (std::size_t p = 0; p < kc; ++p) {
+        const __m256 b0 = _mm256_loadu_ps(bp + 0);
+        const __m256 b1 = _mm256_loadu_ps(bp + 8);
+
+        __m256 a_v = _mm256_set1_ps(ap[0]);
+        c00 = _mm256_fmadd_ps(a_v, b0, c00);
+        c01 = _mm256_fmadd_ps(a_v, b1, c01);
+
+        a_v = _mm256_set1_ps(ap[1]);
+        c10 = _mm256_fmadd_ps(a_v, b0, c10);
+        c11 = _mm256_fmadd_ps(a_v, b1, c11);
+
+        a_v = _mm256_set1_ps(ap[2]);
+        c20 = _mm256_fmadd_ps(a_v, b0, c20);
+        c21 = _mm256_fmadd_ps(a_v, b1, c21);
+
+        a_v = _mm256_set1_ps(ap[3]);
+        c30 = _mm256_fmadd_ps(a_v, b0, c30);
+        c31 = _mm256_fmadd_ps(a_v, b1, c31);
+
+        a_v = _mm256_set1_ps(ap[4]);
+        c40 = _mm256_fmadd_ps(a_v, b0, c40);
+        c41 = _mm256_fmadd_ps(a_v, b1, c41);
+
+        a_v = _mm256_set1_ps(ap[5]);
+        c50 = _mm256_fmadd_ps(a_v, b0, c50);
+        c51 = _mm256_fmadd_ps(a_v, b1, c51);
+
+        ap += kMr;
+        bp += kNr;
+    }
+
+    if (mr == kMr && nr == kNr) {
+        add_store_row16(c_ptr + 0 * ldc, c00, c01);
+        add_store_row16(c_ptr + 1 * ldc, c10, c11);
+        add_store_row16(c_ptr + 2 * ldc, c20, c21);
+        add_store_row16(c_ptr + 3 * ldc, c30, c31);
+        add_store_row16(c_ptr + 4 * ldc, c40, c41);
+        add_store_row16(c_ptr + 5 * ldc, c50, c51);
+    } else {
+        alignas(32) std::array<float, kMr * kNr> tmp{};
+        _mm256_storeu_ps(&tmp[0 * kNr + 0], c00);
+        _mm256_storeu_ps(&tmp[0 * kNr + 8], c01);
+        _mm256_storeu_ps(&tmp[1 * kNr + 0], c10);
+        _mm256_storeu_ps(&tmp[1 * kNr + 8], c11);
+        _mm256_storeu_ps(&tmp[2 * kNr + 0], c20);
+        _mm256_storeu_ps(&tmp[2 * kNr + 8], c21);
+        _mm256_storeu_ps(&tmp[3 * kNr + 0], c30);
+        _mm256_storeu_ps(&tmp[3 * kNr + 8], c31);
+        _mm256_storeu_ps(&tmp[4 * kNr + 0], c40);
+        _mm256_storeu_ps(&tmp[4 * kNr + 8], c41);
+        _mm256_storeu_ps(&tmp[5 * kNr + 0], c50);
+        _mm256_storeu_ps(&tmp[5 * kNr + 8], c51);
+
+        for (std::size_t ii = 0; ii < mr; ++ii) {
+            for (std::size_t jj = 0; jj < nr; ++jj) {
+                c_ptr[ii * ldc + jj] += tmp[ii * kNr + jj];
+            }
+        }
+    }
+#else
+    for (std::size_t p = 0; p < kc; ++p) {
+        for (std::size_t ii = 0; ii < mr; ++ii) {
+            const float a_ip = ap[ii * kc + p];
+            for (std::size_t jj = 0; jj < nr; ++jj) {
+                c_ptr[ii * ldc + jj] += a_ip * bp[p * nr + jj];
+            }
+        }
+    }
+#endif
+}
 
 } // namespace
 
@@ -197,6 +352,62 @@ void sgemm_avx2_omp(std::size_t m, std::size_t n, std::size_t k,
                     }
                 }
 #endif
+            }
+        }
+    }
+}
+
+void sgemm_packed_avx2_omp(std::size_t m, std::size_t n, std::size_t k,
+                      std::span<const float> a,
+                      std::span<const float> b,
+                      std::span<float> c) {
+    assert(a.size() >= m * k);
+    assert(b.size() >= k * n);
+    assert(c.size() >= m * n);
+
+    std::fill(c.begin(), c.begin() + static_cast<ptrdiff_t>(m * n), 0.0f);
+
+    // Bのパック領域は全スレッド共有
+    std::vector<float> packed_b(kPackBlockK * kPackBlockN);
+
+#pragma omp parallel
+    {
+        // Aのパック領域は各スレッド専用(48KiB, L2)
+        std::vector<float> packed_a(kPackBlockM * kPackBlockK);
+
+        for (std::size_t jc = 0; jc < n; jc += kPackBlockN) { // Bの列のパッキング=Cの列
+            const std::size_t nc = std::min(kPackBlockN, n - jc);
+            const std::size_t num_b_panels = (nc + kNr - 1) / kNr;
+
+            for (std::size_t pc = 0; pc < k; pc += kPackBlockK) { // Bの行のパッキング=Aの列
+                const std::size_t kc = std::min(kPackBlockK, k - pc);
+
+                // Bをパッキング
+#pragma omp for schedule(static)
+                for (std::size_t panel = 0; panel < num_b_panels; ++panel) {  // Bのパッキング内のパネル
+                    const std::size_t j0 = panel * kNr;
+                    const std::size_t nr = std::min(kNr, nc - j0);
+                    pack_b_panel(kc, nr, &b[pc * n + (jc + j0)], n, &packed_b[panel * kc * kNr]);
+                }
+
+                // M 方向ブロックを計算
+#pragma omp for schedule(static)
+                for (std::size_t ic = 0; ic < m; ic += kPackBlockM) { // Aの行のパッキング=Cの行
+                    const std::size_t mc = std::min(kPackBlockM, m - ic);
+                    pack_a_block(mc, kc, &a[ic * k + pc], k, packed_a.data());
+                    
+                    for (std::size_t panel = 0; panel < num_b_panels; ++panel) { // Bのパッキング内のパネル
+                        const std::size_t jr = panel * kNr;
+                        const std::size_t nr = std::min(kNr, nc - jr);
+                        const float* bp = &packed_b[panel * kc * kNr];
+
+                        for (std::size_t ir = 0; ir < mc; ir += kMr) { // パネル内のマイクロカーネル
+                            const std::size_t mr = std::min(kMr, mc - ir);
+                            const float* ap = &packed_a[ir * kc];
+                            microkernel_6x16(mr, nr, kc, ap, bp, &c[(ic + ir) * n + (jc + jr)], n);
+                        }
+                    }
+                }
             }
         }
     }

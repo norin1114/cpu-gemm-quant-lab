@@ -96,6 +96,31 @@ TEST(SgemmTest, TiledAndAvx2OmpMatchNaiveNonPowerOfTwo) {
     }
 }
 
+TEST(SgemmTest, PackedAvx2OmpMatchesNaiveAcrossBlockAndKernelEdges) {
+    // パネルとマイクロカーネルをすべて跨ぐサイズ
+    const std::size_t m = 103;
+    const std::size_t k = 269;
+    const std::size_t n = 277;
+
+    std::mt19937 rng(789);
+    std::uniform_real_distribution<float> dist(-1.0f, 1.0f);
+
+    std::vector<float> a(m * k);
+    std::vector<float> b(k * n);
+    for (float& v : a) v = dist(rng);
+    for (float& v : b) v = dist(rng);
+
+    std::vector<float> c_naive(m * n, 0.0f);
+    std::vector<float> c_packed(m * n, 0.0f);
+
+    sgemm_naive(m, n, k, a, b, c_naive);
+    sgemm_packed_avx2_omp(m, n, k, a, b, c_packed);
+
+    for (std::size_t i = 0; i < m * n; ++i) {
+        EXPECT_NEAR(c_packed[i], c_naive[i], 1e-3f);
+    }
+}
+
 TEST(GemvTest, SmallKnownVector) {
   // W (2x3) * x (3) = y (2)
   const std::vector<float> w = {1.0f, 2.0f, 3.0f,

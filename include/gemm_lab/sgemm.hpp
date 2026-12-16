@@ -32,6 +32,13 @@ void sgemm_avx2_omp(
     std::span<float> c
 );
 
+// BLISスタイル パッキング + 6*16 マイクロカーネル
+void sgemm_packed_avx2_omp(
+    std::size_t m, std::size_t n, std::size_t k,
+    std::span<const float> a, std::span<const float> b,
+    std::span<float> c
+);
+
 // LLM Decode y = w * x
 void gemv_fp32(
     std::size_t m, std::size_t k,

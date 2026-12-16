@@ -126,6 +126,23 @@ void BM_SgemmAvx2Omp(benchmark::State& state) {
         flops * 1e-9, benchmark::Counter::kIsIterationInvariantRate);
 }
 
+void BM_SgemmPackedAvx2Omp(benchmark::State& state) {
+    const auto n = static_cast<std::size_t>(state.range(0));
+    const auto a = make_random_vector(n * n, 1);
+    const auto b = make_random_vector(n * n, 2);
+    std::vector<float> c(n * n, 0.0f);
+
+    for (auto _ : state) {
+        gemm_lab::sgemm_packed_avx2_omp(n, n, n, a, b, c);
+        benchmark::DoNotOptimize(c.data());
+        benchmark::ClobberMemory();
+    }
+
+    const double flops = 2.0 * static_cast<double>(n) * static_cast<double>(n) * static_cast<double>(n);
+    state.counters["GFLOP/s"] = benchmark::Counter(
+        flops * 1e-9, benchmark::Counter::kIsIterationInvariantRate);
+}
+
 void BM_GemvFp32Avx2(benchmark::State& state) {
     const auto n = static_cast<std::size_t>(state.range(0));
     const auto w = make_random_vector(n * n, 3);
@@ -233,6 +250,7 @@ BENCHMARK(BM_SgemmNaive)->Arg(256)->Arg(512)->Arg(1000)->Arg(1024)->Unit(benchma
 BENCHMARK(BM_SgemmIkj)->Arg(256)->Arg(512)->Arg(1000)->Arg(1024)->Unit(benchmark::kMillisecond)->UseRealTime();
 BENCHMARK(BM_SgemmTiled)->Arg(256)->Arg(512)->Arg(1000)->Arg(1024)->Unit(benchmark::kMillisecond)->UseRealTime();
 BENCHMARK(BM_SgemmAvx2Omp)->Arg(256)->Arg(512)->Arg(1000)->Arg(1024)->Unit(benchmark::kMillisecond)->UseRealTime();
+BENCHMARK(BM_SgemmPackedAvx2Omp)->Arg(256)->Arg(512)->Arg(1000)->Arg(1024)->Unit(benchmark::kMillisecond)->UseRealTime();
 BENCHMARK(BM_GemvFp32)->Arg(4096)->Unit(benchmark::kMillisecond)->UseRealTime();
 BENCHMARK(BM_GemvFp32Avx2)->Arg(4096)->Unit(benchmark::kMillisecond)->UseRealTime();
 BENCHMARK(BM_StreamTriad)->Unit(benchmark::kMillisecond)->UseRealTime();
