@@ -1,0 +1,6 @@
+BasedOnStyle: Google
+Language: Cpp
+ColumnLimit: 100
+IndentWidth: 2
+PointerAlignment: Left
+SortIncludes: CaseSensitive
